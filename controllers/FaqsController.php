@@ -246,7 +246,7 @@ class FaqsController extends AdminController
 
     /**
      * @param array<string, mixed> $raw
-     * @return array<string, mixed>|null
+     * @return array{id: int, question: string, answer: string, is_published: bool}|null
      */
     private function cleanItem(array $raw): ?array
     {
@@ -330,7 +330,7 @@ class FaqsController extends AdminController
         return $list + [
             'edit_url' => $this->getBasePath() . 'faqs/edit/?id=' . (int) $list['id'],
             'count_label' => $count . ($count === 1 ? ' question' : ' questions'),
-            'date_label' => $updated ? \date('j M Y', \strtotime($updated)) : '',
+            'date_label' => $updated ? \date('j M Y', (\strtotime($updated) ?: 0)) : '',
             'date_sort' => (string) $updated,
         ];
     }
@@ -343,7 +343,7 @@ class FaqsController extends AdminController
     {
         $changed = \max($list['updated_at'] ?? '', $list['deleted_at'] ?? '', $list['created_at']);
 
-        return $this->formatList($list) + ['updated_label' => \date('j M Y, g:ia', \strtotime((string) $changed))];
+        return $this->formatList($list) + ['updated_label' => \date('j M Y, g:ia', (\strtotime((string) $changed) ?: 0))];
     }
 
     /**

@@ -63,7 +63,10 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
     {
         $prefix = $this->db->tablePrefix();
 
-        return $this->db->prepare("SELECT * FROM {$prefix}faq_items WHERE id = :id", [':id' => $id])->single();
+        $row = $this->db->prepare("SELECT * FROM {$prefix}faq_items WHERE id = :id", [':id' => $id])->single();
+        $this->assertIsArray($row);
+
+        return $row;
     }
 
     private function itemCount(int $listId): int
