@@ -21,6 +21,8 @@ class FaqList extends Model
 
     /**
      * Every live list with its question count, by name
+     *
+     * @return list<array<string, mixed>>
      */
     public function listAll(): array
     {
@@ -31,6 +33,8 @@ class FaqList extends Model
 
     /**
      * Lists created or changed in the last 24 hours, newest change first, capped at 10
+     *
+     * @return list<array<string, mixed>>
      */
     public function listRecent(): array
     {
@@ -41,6 +45,8 @@ class FaqList extends Model
 
     /**
      * Every list in the bin with its question count, most recently deleted first
+     *
+     * @return list<array<string, mixed>>
      */
     public function listDeleted(): array
     {
@@ -51,6 +57,8 @@ class FaqList extends Model
 
     /**
      * A list whether or not it is deleted (check deleted_at), or null when there is no such list
+     *
+     * @return array<string, mixed>|null
      */
     public function getById(int $id): ?array
     {
@@ -63,6 +71,8 @@ class FaqList extends Model
 
     /**
      * The live list with this slug, or null
+     *
+     * @return array<string, mixed>|null
      */
     public function findBySlug(string $slug): ?array
     {

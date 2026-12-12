@@ -59,6 +59,9 @@ class FaqsController extends AdminController
         $this->setView('faqs/edit.phtml');
     }
 
+    /**
+     * @param array<string, mixed>|null $list
+     */
     private function prepareFormData(int $id, ?array $list): void
     {
         $items = $id ? (new FaqItem($this->osmium->dataSource))->forList($id) : [];
@@ -80,7 +83,7 @@ class FaqsController extends AdminController
         return $wasSaved;
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -116,6 +119,10 @@ class FaqsController extends AdminController
     // Action helpers
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function save(int $id, array $input): array
     {
         $name = \trim((string) ($input['name'] ?? ''));
@@ -188,6 +195,9 @@ class FaqsController extends AdminController
         foreach ($droppedIds as $droppedId) $model->delete(id: $droppedId, listId: $listId);
     }
 
+    /**
+     * @param array<string, mixed> $item
+     */
     private function saveItem(FaqItem $model, int $listId, int $position, array $item): int
     {
         $isNew = $item['id'] === 0;
@@ -234,6 +244,10 @@ class FaqsController extends AdminController
         return $items;
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     * @return array<string, mixed>|null
+     */
     private function cleanItem(array $raw): ?array
     {
         $question = \trim((string) ($raw['question'] ?? ''));
@@ -253,6 +267,8 @@ class FaqsController extends AdminController
 
     /**
      * Soft delete: the list and its questions stay, so a restore brings it all back
+     *
+     * @return array<string, mixed>
      */
     private function deleteList(int $id): array
     {
@@ -261,6 +277,9 @@ class FaqsController extends AdminController
         return ['success' => true];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function restoreList(int $id): array
     {
         $this->bin()->restore($id);
@@ -275,6 +294,8 @@ class FaqsController extends AdminController
 
     /**
      * Admins only, and only from the bin
+     *
+     * @return array<string, mixed>
      */
     private function permanentlyDeleteList(int $id): array
     {
@@ -297,6 +318,10 @@ class FaqsController extends AdminController
     // Formatting
     // =========================================================================
 
+    /**
+     * @param array<string, mixed> $list
+     * @return array<string, mixed>
+     */
     private function formatList(array $list): array
     {
         $count = (int) $list['item_count'];
@@ -310,6 +335,10 @@ class FaqsController extends AdminController
         ];
     }
 
+    /**
+     * @param array<string, mixed> $list
+     * @return array<string, mixed>
+     */
     private function formatRecentList(array $list): array
     {
         $changed = \max($list['updated_at'] ?? '', $list['deleted_at'] ?? '', $list['created_at']);
@@ -317,6 +346,10 @@ class FaqsController extends AdminController
         return $this->formatList($list) + ['updated_label' => \date('j M Y, g:ia', \strtotime((string) $changed))];
     }
 
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
     private function formatItem(array $item): array
     {
         return [

@@ -21,6 +21,8 @@ class FaqItem extends Model
 
     /**
      * Every question in a list, shown or hidden, in order, for the admin editor
+     *
+     * @return list<array<string, mixed>>
      */
     public function forList(int $listId): array
     {
@@ -32,6 +34,8 @@ class FaqItem extends Model
 
     /**
      * The questions a visitor sees, in order
+     *
+     * @return list<array<string, mixed>>
      */
     public function publishedForList(int $listId): array
     {

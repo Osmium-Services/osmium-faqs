@@ -38,6 +38,9 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
         if (!$tableExists) $this->markTestSkipped('The FAQs tables are not installed');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function newList(string $suffix): array
     {
         $name = "{$this->runTag} {$suffix}";
@@ -46,6 +49,10 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
         return ['id' => $id, 'name' => $name];
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @return array<string, mixed>
+     */
     private function call(array $arguments): array
     {
         return ['dataSource' => $this->db, 'arguments' => $arguments, 'actor' => 'tester'];
