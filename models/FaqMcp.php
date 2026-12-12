@@ -346,11 +346,13 @@ class FaqMcp
     {
         $changelog = self::changelog($call);
 
-        $log = fn(string $action, int $id, string $name) => $changelog->log(
-            description: $action . ': FAQ list ' . $name,
-            recordType: self::RECORD_TYPE,
-            recordId: $id,
-        );
+        $log = function (string $action, int $id, string $name) use ($changelog): void {
+            $changelog->log(
+                description: $action . ': FAQ list ' . $name,
+                recordType: self::RECORD_TYPE,
+                recordId: $id,
+            );
+        };
 
         return new FaqBin($lists, $log);
     }
