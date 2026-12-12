@@ -137,7 +137,7 @@ class FaqMcp
     {
         [$id, $expectedName] = self::idAndName($call['arguments'] ?? []);
         $list = (new FaqList($call['dataSource']))->getById($id);
-        self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
+        $list = self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
 
         $rows = (new FaqItem($call['dataSource']))->forList($id);
 
@@ -211,7 +211,7 @@ class FaqMcp
         [$id, $expectedName] = self::idAndName($arguments);
         $lists = new FaqList($call['dataSource']);
         $list = $lists->getById($id);
-        self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
+        $list = self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
 
         try {
             $pair = FaqText::cleanPair((string) ($arguments['question'] ?? ''), (string) ($arguments['answer'] ?? ''));
@@ -246,7 +246,7 @@ class FaqMcp
         [$id, $expectedName] = self::idAndName($arguments);
         $lists = new FaqList($call['dataSource']);
         $list = $lists->getById($id);
-        self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
+        $list = self::requireName($list, isDeleted: false, expectedName: $expectedName, id: $id);
 
         $questionId = $arguments['question_id'] ?? null;
         $expectedQuestion = \trim((string) ($arguments['expected_question'] ?? ''));
@@ -322,14 +322,21 @@ class FaqMcp
      * and its name is exactly the one given, so a slip of the id cannot change the wrong list.
      *
      * @param array<string, mixed>|null $list
+     * @return array<string, mixed> The list, once it is known to exist, be in the right state and match the name
      */
-    public static function requireName(?array $list, bool $isDeleted, string $expectedName, int $id): void
+    public static function requireName(?array $list, bool $isDeleted, string $expectedName, int $id): array
     {
-        $inRightState = $list !== null && (($list['deleted_at'] ?? null) !== null) === $isDeleted;
-        if (!$inRightState) throw new McpToolException("No matching list with id {$id}. Check faq_lists_list.");
+        $noMatch = "No matching list with id {$id}. Check faq_lists_list.";
+        if ($list === null) throw new McpToolException($noMatch);
+
+        $inRightState = (($list['deleted_at'] ?? null) !== null) === $isDeleted;
+        if (!$inRightState) throw new McpToolException($noMatch);
+
         if (\trim((string) $list['name']) !== $expectedName) {
             throw new McpToolException("The name does not match list {$id}. Check faq_lists_list and try again.");
         }
+
+        return $list;
     }
 
     /** @param array<string, mixed> $call */

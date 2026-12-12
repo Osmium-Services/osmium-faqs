@@ -36,6 +36,7 @@ final class FaqAdminBarTest extends TestCase
     public function test_the_link_opens_that_lists_editor_with_the_faq_icon(): void
     {
         $links = FaqAdminBar::links(['context' => 'faq-list:7']);
+        $this->assertNotNull($links);
 
         $this->assertSame('faqs/edit/?id=7', $links[0]['path']);
         $this->assertSame('Edit FAQs', $links[0]['label']);

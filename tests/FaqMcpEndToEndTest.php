@@ -267,7 +267,7 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
         $result = FaqMcp::delete($this->call(['id' => $list['id'], 'expected_name' => $list['name']]));
 
         $this->assertTrue($result['deleted']);
-        $this->assertNotNull($this->lists->getById($list['id'])['deleted_at']);
+        $this->assertNotNull($this->deletedAt($list['id']));
         $this->assertSame(1, $this->itemCount($list['id']));
         $entries = $this->changelog($list['id']);
         $this->assertCount(1, $entries);
@@ -284,7 +284,7 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
         $result = FaqMcp::restore($this->call(['id' => $list['id'], 'expected_name' => $list['name']]));
 
         $this->assertTrue($result['restored']);
-        $this->assertNull($this->lists->getById($list['id'])['deleted_at']);
+        $this->assertNull($this->deletedAt($list['id']));
         $this->assertSame(1, (int) $this->item($shown)['is_published']);
         $this->assertSame(0, (int) $this->item($hidden)['is_published']);
     }
@@ -300,8 +300,8 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
         $this->refused(fn() => FaqMcp::restore($this->call(['id' => $live['id'], 'expected_name' => $live['name']])), 'No matching list');
         $this->refused(fn() => FaqMcp::restore($this->call(['id' => $binned['id'], 'expected_name' => 'Wrong'])), 'does not match');
 
-        $this->assertNull($this->lists->getById($live['id'])['deleted_at']);
-        $this->assertNotNull($this->lists->getById($binned['id'])['deleted_at']);
+        $this->assertNull($this->deletedAt($live['id']));
+        $this->assertNotNull($this->deletedAt($binned['id']));
     }
 
     public function test_no_tool_ever_shows_a_hidden_question(): void
@@ -316,5 +316,13 @@ class FaqMcpEndToEndTest extends DatabaseTestCase
 
         $this->assertSame(0, (int) $this->item($added['question_id'])['is_published']);
         $this->assertSame([], $this->items->publishedForList($list['id']));
+    }
+
+    private function deletedAt(int $listId): mixed
+    {
+        $row = $this->lists->getById($listId);
+        $this->assertNotNull($row);
+
+        return $row['deleted_at'];
     }
 }

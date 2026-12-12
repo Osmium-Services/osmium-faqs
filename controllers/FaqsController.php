@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Faqs\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Faqs\Models\FaqBin;
 use Osmium\Services\Faqs\Models\FaqItem;
@@ -27,7 +28,7 @@ class FaqsController extends AdminController
     public function index(): void
     {
 
-        $lists = new FaqList($this->osmium->dataSource);
+        $lists = new FaqList($this->database());
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
         $this->data['admin']['faqLists'] = \array_map($this->formatList(...), $lists->listAll());
@@ -50,7 +51,7 @@ class FaqsController extends AdminController
     {
         $id = (int) $this->osmium->getStashedParam(key: 'id', default: 0); // Core moves query params out of $_GET
         $this->osmium->clearStashedQuerystring();
-        $list = $id ? (new FaqList($this->osmium->dataSource))->getById($id) : null;
+        $list = $id ? (new FaqList($this->database()))->getById($id) : null;
         $isMissing = !$list || $list['deleted_at'] !== null;
         if ($isMissing) $this->redirect('faqs/');
 
@@ -64,7 +65,7 @@ class FaqsController extends AdminController
      */
     private function prepareFormData(int $id, ?array $list): void
     {
-        $items = $id ? (new FaqItem($this->osmium->dataSource))->forList($id) : [];
+        $items = $id ? (new FaqItem($this->database()))->forList($id) : [];
 
         $this->data['admin']['faqList'] = [
             'id' => $id,
@@ -136,7 +137,7 @@ class FaqsController extends AdminController
 
         $items = $this->cleanItems($input['items'] ?? []);
 
-        $lists = new FaqList($this->osmium->dataSource);
+        $lists = new FaqList($this->database());
         $slugTaken = $lists->slugTaken(slug: $slug, excludeId: $id);
         if ($slugTaken) throw new \InvalidArgumentException('Another list (possibly a deleted one) already uses that slug');
 
@@ -144,7 +145,7 @@ class FaqsController extends AdminController
         $isGone = $id && (!$existing || $existing['deleted_at'] !== null);
         if ($isGone) throw new \InvalidArgumentException('List not found');
 
-        $database = $this->osmium->dataSource;
+        $database = $this->database();
         $database->beginTransaction();
         try {
             $id = $this->saveList(lists: $lists, id: $id, name: $name, slug: $slug);
@@ -178,7 +179,7 @@ class FaqsController extends AdminController
      */
     private function saveItems(int $listId, array $items): void
     {
-        $model = new FaqItem($this->osmium->dataSource);
+        $model = new FaqItem($this->database());
         $existingIds = \array_map('intval', \array_column($model->forList($listId), 'id'));
 
         $keptIds = [];
@@ -289,7 +290,7 @@ class FaqsController extends AdminController
 
     private function bin(): FaqBin
     {
-        return new FaqBin(new FaqList($this->osmium->dataSource), $this->logChange(...));
+        return new FaqBin(new FaqList($this->database()), $this->logChange(...));
     }
 
     /**
@@ -302,12 +303,12 @@ class FaqsController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \RuntimeException('Permission denied');
 
-        $lists = new FaqList($this->osmium->dataSource);
+        $lists = new FaqList($this->database());
         $list = $lists->getById($id);
         $isDeleted = $list && $list['deleted_at'] !== null;
         if (!$isDeleted) throw new \InvalidArgumentException('Deleted list not found');
 
-        (new FaqItem($this->osmium->dataSource))->deleteByList($id);
+        (new FaqItem($this->database()))->deleteByList($id);
         $lists->delete($id);
         $this->logChange(action: 'Permanently deleted', id: $id, name: (string) $list['name']);
 
@@ -372,5 +373,14 @@ class FaqsController extends AdminController
             recordType: self::RECORD_TYPE,
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
     }
 }
