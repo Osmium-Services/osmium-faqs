@@ -10,7 +10,7 @@ namespace Osmium\Services\Faqs\Models;
 class FaqSchema
 {
     /**
-     * @param array<int, array{question: string, answer: string}> $items from Faqs::items()
+     * @param array<int, array{question: string, answer: string, answer_html?: string}> $items from Faqs::items()
      * @return string a script tag, or '' when there are no items (an empty FAQPage is invalid)
      */
     public static function script(array $items): string
